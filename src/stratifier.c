@@ -571,12 +571,6 @@ static void generate_coinbase(const ckpool_t *ckp, workbase_t *wb)
 	len = ser_number(wb->coinb1bin + ofs, wb->height);
 	ofs += len;
 
-	/* Followed by flag */
-	len = strlen(wb->flags) / 2;
-	wb->coinb1bin[ofs++] = len;
-	hex2bin(wb->coinb1bin + ofs, wb->flags, len);
-	ofs += len;
-
 	/* Followed by timestamp */
 	ts_realtime(&now);
 	len = ser_number(wb->coinb1bin + ofs, now.tv_sec);
@@ -679,7 +673,6 @@ static void stratum_broadcast_update(sdata_t *sdata, const workbase_t *wb, bool 
 
 static void clear_workbase(workbase_t *wb)
 {
-	free(wb->flags);
 	free(wb->txn_data);
 	free(wb->txn_hashes);
 	free(wb->logdir);
@@ -901,7 +894,6 @@ static void send_node_workinfo(ckpool_t *ckp, sdata_t *sdata, const workbase_t *
 	json_set_string(wb_val, "nbit", wb->nbit);
 	json_set_int(wb_val, "coinbasevalue", wb->coinbasevalue);
 	json_set_int(wb_val, "height", wb->height);
-	json_set_string(wb_val, "flags", wb->flags);
 	json_set_int(wb_val, "txns", wb->txns);
 	json_set_string(wb_val, "txn_hashes", wb->txn_hashes);
 	json_set_int(wb_val, "merkles", wb->merkles);
@@ -1819,7 +1811,6 @@ static void add_node_base(ckpool_t *ckp, json_t *val, bool trusted, int64_t clie
 	json_strcpy(wb->nbit, val, "nbit");
 	json_uint64cpy(&wb->coinbasevalue, val, "coinbasevalue");
 	json_intcpy(&wb->height, val, "height");
-	json_strdup(&wb->flags, val, "flags");
 
 	json_intcpy(&wb->txns, val, "txns");
 	json_strdup(&wb->txn_hashes, val, "txn_hashes");

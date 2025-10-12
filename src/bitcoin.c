@@ -104,7 +104,6 @@ bool gen_gbtbase(connsock_t *cs, gbtbase_t *gbt)
 	char hash_swap[32], tmp[32];
 	uint64_t coinbasevalue;
 	const char *target;
-	const char *flags;
 	const char *bits;
 	const char *rule;
 	int version;
@@ -145,10 +144,9 @@ bool gen_gbtbase(connsock_t *cs, gbtbase_t *gbt)
 	height = json_integer_value(json_object_get(res_val, "height"));
 	coinbasevalue = json_integer_value(json_object_get(res_val, "coinbasevalue"));
 	coinbase_aux = json_object_get(res_val, "coinbaseaux");
-	flags = json_string_value(json_object_get(coinbase_aux, "flags"));
 
-	if (unlikely(!previousblockhash || !target || !version || !curtime || !bits || !coinbase_aux || !flags)) {
-		LOGERR("JSON failed to decode GBT %s %s %d %d %s %s", previousblockhash, target, version, curtime, bits, flags);
+	if (unlikely(!previousblockhash || !target || !version || !curtime || !bits || !coinbase_aux)) {
+		LOGERR("JSON failed to decode GBT %s %s %d %d %s", previousblockhash, target, version, curtime, bits);
 		goto out;
 	}
 
@@ -186,8 +184,6 @@ bool gen_gbtbase(connsock_t *cs, gbtbase_t *gbt)
 
 	gbt->height = height;
 
-	gbt->flags = strdup(flags);
-
 	ret = true;
 out:
 	json_decref(val);
@@ -196,7 +192,6 @@ out:
 
 void clear_gbtbase(gbtbase_t *gbt)
 {
-	free(gbt->flags);
 	if (gbt->json)
 		json_decref(gbt->json);
 	memset(gbt, 0, sizeof(gbtbase_t));

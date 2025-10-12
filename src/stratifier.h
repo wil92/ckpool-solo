@@ -46,7 +46,6 @@ struct genwork {
 	char nbit[12];
 	uint64_t coinbasevalue;
 	int height;
-	char *flags;
 	int txns;
 	char *txn_data;
 	char *txn_hashes;
